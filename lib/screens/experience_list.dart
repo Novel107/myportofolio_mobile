@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/providers/auth_provider.dart';
+import 'package:myportofolio_mobile/screens/experience_detail.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:provider/provider.dart';
 
 class ExperienceListPage extends StatefulWidget {
   const ExperienceListPage({super.key});
@@ -28,53 +29,6 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
       _experiencesFuture = _apiClient.fetchExperiences();
     });
     await _experiencesFuture;
-  }
-
-  void _showDetail(Experience item) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(item.title),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Chip(
-                label: Text(
-                  item.categoryDisplay.isNotEmpty
-                      ? item.categoryDisplay
-                      : item.category,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                item.isOngoing
-                    ? 'Status: Sedang Berlangsung'
-                    : 'Status: Selesai',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 12),
-              Text(item.description),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Icon(Icons.star, size: 18, color: Colors.amber),
-                  const SizedBox(width: 4),
-                  Text('${item.starCount} bintang'),
-                ],
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -201,7 +155,15 @@ class _ExperienceListPageState extends State<ExperienceListPage> {
                       ],
                     ),
                     isThreeLine: true,
-                    onTap: () => _showDetail(item),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (context) =>
+                              ExperienceDetailPage(experience: item),
+                        ),
+                      );
+                    },
                   ),
                 );
               },
